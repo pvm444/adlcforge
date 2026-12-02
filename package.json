@@ -1,0 +1,319 @@
+{
+  "name": "adlcforge",
+  "displayName": "adlcforge",
+  "description": "Brownfield context maturity: score a project's context from code, Jira, Sonar and stakeholder answers, then hand approved context to BMAD.",
+  "version": "0.1.0",
+  "publisher": "adlcforge",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "icon": "media/icon.png",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "adlcforge reads source code, calls Jira and Sonar with your keys and writes BMAD files, so it only runs in trusted workspaces."
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "adlcforge",
+          "title": "adlcforge",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "adlcforge": [
+        {
+          "id": "adlcforge.modules",
+          "name": "Modules"
+        },
+        {
+          "id": "adlcforge.gaps",
+          "name": "Gaps"
+        },
+        {
+          "id": "adlcforge.questions",
+          "name": "Questions"
+        },
+        {
+          "id": "adlcforge.assumptions",
+          "name": "Assumptions"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "adlcforge.modules",
+        "when": "!adlcforge.initialised",
+        "contents": "No adlcforge project here yet.\n[Initialise project](command:adlcforge.init)\nThen connect Jira and Sonar and run an assessment."
+      },
+      {
+        "view": "adlcforge.modules",
+        "when": "adlcforge.initialised",
+        "contents": "No assessment yet.\n[Connect Jira](command:adlcforge.connectJira)\n[Connect Sonar](command:adlcforge.connectSonar)\n[Run assessment](command:adlcforge.assess)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "adlcforge.init",
+        "title": "Initialise project",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.connectJira",
+        "title": "Connect Jira",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.connectSonar",
+        "title": "Connect Sonar",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.connectModel",
+        "title": "Set model endpoint key",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.testConnections",
+        "title": "Test connections",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.sync",
+        "title": "Sync Jira, Sonar and git",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.assess",
+        "title": "Run assessment",
+        "category": "adlcforge",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "adlcforge.openDashboard",
+        "title": "Open dashboard",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.openUploads",
+        "title": "Open upload hub",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.addToUploads",
+        "title": "Add to adlcforge uploads",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.generateQuestions",
+        "title": "Generate questions",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.openInterview",
+        "title": "Open interview",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.exportQuestionPack",
+        "title": "Export question pack",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.importAnswers",
+        "title": "Import answers",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.openRegister",
+        "title": "Open assumptions register",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.approveToBmad",
+        "title": "Approve to BMAD",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.writeBmadOutputs",
+        "title": "Write approved context to BMAD folders",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.prepareAgentsProposal",
+        "title": "Prepare AGENTS.md proposal for bmad-project-context",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.releaseRefresh",
+        "title": "Run per-release refresh",
+        "category": "adlcforge"
+      },
+      {
+        "command": "adlcforge.exportReport",
+        "title": "Export assessment report",
+        "category": "adlcforge"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "adlcforge.assess",
+          "when": "view == adlcforge.modules",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "adlcforge.addToUploads",
+          "when": "!explorerResourceIsFolder",
+          "group": "adlcforge"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "adlcforge",
+      "properties": {
+        "adlcforge.model.mode": {
+          "type": "string",
+          "enum": [
+            "copilot",
+            "endpoint",
+            "off"
+          ],
+          "default": "off",
+          "markdownDescription": "How judgment calls are made. `copilot` uses the VS Code Language Model API (models from the user's Copilot subscription). `endpoint` uses an OpenAI-compatible endpoint you control (key stored in SecretStorage). `off` disables model judgments; deterministic scoring still works."
+        },
+        "adlcforge.model.endpoint": {
+          "type": "string",
+          "default": "",
+          "description": "Base URL of an OpenAI-compatible API, for example https://llm.internal.example/v1."
+        },
+        "adlcforge.model.name": {
+          "type": "string",
+          "default": "",
+          "description": "Model name sent to the endpoint."
+        },
+        "adlcforge.redaction.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Redact personal data and secrets from text before any model call."
+        },
+        "adlcforge.sync.maxJiraIssues": {
+          "type": "number",
+          "default": 5000,
+          "description": "Maximum Jira issues pulled per sync, newest first."
+        },
+        "adlcforge.sync.gitLookbackDays": {
+          "type": "number",
+          "default": 365,
+          "description": "How far back git history is read for issue-to-commit links."
+        }
+      }
+    },
+    "languageModelTools": [
+      {
+        "name": "adlcforge_context_level",
+        "displayName": "adlcforge: context level",
+        "toolReferenceName": "adlcforgeContextLevel",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(shield)",
+        "userDescription": "Check the context maturity level and agent-access setting for a module or file before changing it.",
+        "modelDescription": "Returns the context maturity level (L0 to L5), the agent-access setting (read-only analysis, review required, story-level changes), the weakest dimensions and top gaps for a module, or for the module that owns a file path. Call this before editing code in a brownfield project that uses adlcforge.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "module": {
+              "type": "string",
+              "description": "Module name, for example billing."
+            },
+            "path": {
+              "type": "string",
+              "description": "Workspace-relative file path; used to find the module when module is not given."
+            }
+          }
+        }
+      },
+      {
+        "name": "adlcforge_assumptions",
+        "displayName": "adlcforge: assumptions",
+        "toolReferenceName": "adlcforgeAssumptions",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(checklist)",
+        "userDescription": "List approved business assumptions for a module, plus stale or conflicting ones.",
+        "modelDescription": "Returns approved assumptions (business rules confirmed by stakeholders and approved by an analyst) for a module, and warns about stale or conflicting ones that must not be relied on. Never treat open or unapproved items as facts.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "module": {
+              "type": "string",
+              "description": "Module name."
+            }
+          },
+          "required": [
+            "module"
+          ]
+        }
+      },
+      {
+        "name": "adlcforge_preflight",
+        "displayName": "adlcforge: story pre-flight",
+        "toolReferenceName": "adlcforgePreflight",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(checklist)",
+        "userDescription": "Check which modules a story touches and what the agent may do there.",
+        "modelDescription": "Given the workspace-relative paths a story will touch, returns for each module the level, agent-access setting, approved assumptions to respect and stale or conflicting items to resolve first.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Workspace-relative paths the story will touch."
+            }
+          },
+          "required": [
+            "paths"
+          ]
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "test": "tsx --test test/*.test.ts",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "mammoth": "^1.13.0",
+    "smol-toml": "^1.9.1",
+    "pdfjs-dist": "5.4.296"
+  },
+  "devDependencies": {
+    "@types/node": "*",
+    "@types/vscode": "1.95.0",
+    "@vscode/vsce": "*",
+    "esbuild": "*",
+    "tsx": "*",
+    "typescript": "*"
+  }
+}
