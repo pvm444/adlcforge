@@ -4,6 +4,10 @@ Brownfield context maturity for VS Code. It scores how well a codebase's context
 
 It reads code, git history, Jira, Sonar, coverage reports and uploaded functional documents. It scores six dimensions (verification, security, legibility, documentation, intent, agent-facing context), assigns each module a level from L0 (Opaque) to L5 (Self-sustaining), and sets what agents may do there: read-only analysis, review required, or story-level changes.
 
+![adlcforge in VS Code, dark theme: sidebar with modules and assumptions, billing code in the editor, and the stakeholder conversation in the chat panel](docs/vscode-chat.png)
+
+*Concept illustration with sample data (acme-payments). The extension runs the stakeholder interview in a panel or an offline pack; agent chat only calls the read-only tools today, so the chat-style interview shown here is a planned direction.*
+
 ## Install
 
 ```
